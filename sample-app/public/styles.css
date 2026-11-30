@@ -8,8 +8,8 @@
 :root {
   --primary: #4f46e5;
   --primary-dark: #4338ca;
-  --secondary: #10b981;
-  --danger: #ef4444;
+  --secondary: #047857; /* 5.48:1 on white (WCAG AA needs 4.5:1) */
+  --danger: #b91c1c; /* 6.47:1 on white, ~6:1 on the error box background */
   --gray-100: #f3f4f6;
   --gray-200: #e5e7eb;
   --gray-300: #d1d5db;
@@ -669,18 +669,18 @@ footer {
   .navbar {
     flex-wrap: wrap;
   }
-  
+
   .search-bar {
     order: 3;
     max-width: none;
     width: 100%;
   }
-  
+
   .cart-content,
   .checkout-container {
     grid-template-columns: 1fr;
   }
-  
+
   .cart-item {
     flex-wrap: wrap;
   }

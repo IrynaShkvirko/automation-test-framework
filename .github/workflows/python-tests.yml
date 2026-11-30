@@ -1,0 +1,91 @@
+name: Python tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: tests/python
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "ruff==0.17.6"  # keep in sync with pyproject.toml and .pre-commit-config.yaml
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]  # add webkit when ready
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sample-app/package-lock.json
+      - name: Start TechMart
+        working-directory: sample-app
+        run: |
+          npm ci
+          # start:test enables POST /api/test/reset, which pytest calls once per run
+          nohup npm run start:test > "$RUNNER_TEMP/techmart.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3000/api/health && exit 0
+            sleep 1
+          done
+          echo "TechMart did not become healthy"; cat "$RUNNER_TEMP/techmart.log"; exit 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/python/pyproject.toml
+      - run: pip install -e .
+      - run: playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Smoke tests
+        run: pytest -m smoke --browser ${{ matrix.browser }}
+      - name: Full suite
+        # Each test gets its own browser context and therefore its own server session/cart,
+        # so the suite is safe to run in parallel.
+        run: pytest -n auto --browser ${{ matrix.browser }}
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.browser }}
+          path: tests/python/allure-results
+          retention-days: 14
+      - name: Upload Playwright traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts-${{ matrix.browser }}
+          path: tests/python/test-results
+          retention-days: 14
+      - name: Upload app log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: techmart-log-${{ matrix.browser }}
+          path: ${{ runner.temp }}/techmart.log

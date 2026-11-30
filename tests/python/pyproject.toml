@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "techmart-qa"
+version = "0.3.0"
+description = "TechMart API, UI and accessibility tests on Playwright and Python"
+requires-python = ">=3.12"
+# Compatible ranges, tested with the versions on the right.
+dependencies = [
+    "pytest>=9.2,<10",                 # 9.2.0
+    "pytest-playwright>=0.10,<0.11",   # 0.10.0
+    "pytest-timeout>=2.4,<3",          # 2.4.0
+    "allure-pytest>=2.16,<3",          # 2.16.2
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.16,<3",      # 2.16.3
+    "pytest-xdist>=3.6,<4",
+    "axe-playwright-python==0.1.9",
+]
+
+[project.optional-dependencies]
+dev = ["ruff==0.17.6", "pre-commit>=4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+timeout = 60
+addopts = [
+    "--import-mode=importlib",
+    "--strict-markers",
+    "--screenshot=only-on-failure",
+    "--tracing=retain-on-failure",
+    "--alluredir=allure-results",
+    "--clean-alluredir",
+]
+# api / ui / a11y are added automatically from the test's folder (see tests/conftest.py).
+markers = [
+    "api: HTTP-level tests against /api (no browser page)",
+    "ui: browser tests through page objects",
+    "a11y: accessibility checks (semantics and axe-core)",
+    "mocked: tests that stub network responses with page.route",
+    "smoke: the few critical-path tests to run first",
+]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "PT", "RUF"]
+ignore = ["RUF001"]  # ambiguous unicode in strings (the app's UI uses emoji and ×)
+
+[tool.ruff.lint.isort]
+force-single-line = true
+known-first-party = ["techmart_qa"]

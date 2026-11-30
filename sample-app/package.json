@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "start:test": "TECHMART_TEST_API=1 node server.js",
     "dev": "nodemon server.js"
   },
   "dependencies": {

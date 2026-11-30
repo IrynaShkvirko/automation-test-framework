@@ -20,6 +20,10 @@ npm start
 
 The app will run on http://localhost:3000
 
+For automated tests, start it with `npm run start:test` instead. That also enables a test-only
+endpoint, `POST /api/test/reset`, which restores the seed stock and user list (sessions and carts
+are left alone). It is off with plain `npm start`.
+
 ## Demo Credentials
 
 - Email: demo@techmart.com
