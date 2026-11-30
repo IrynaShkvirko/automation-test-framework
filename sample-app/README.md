@@ -24,6 +24,12 @@ For automated tests, start it with `npm run start:test` instead. That also enabl
 endpoint, `POST /api/test/reset`, which restores the seed stock and user list (sessions and carts
 are left alone). It is off with plain `npm start`.
 
+## Docker
+
+From the repo root, `docker compose up app` builds `sample-app/Dockerfile` and serves the store
+on http://localhost:3000 with `TECHMART_TEST_API=1`, so pytest can reset seed data. Stop it with
+`docker compose down`.
+
 ## Demo Credentials
 
 - Email: demo@techmart.com
