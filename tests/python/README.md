@@ -30,6 +30,21 @@ Start the app first: `cd sample-app && npm run start:test`.
 `start:test` enables `POST /api/test/reset`; pytest calls it once at the start of every run to restore
 seed stock and users. With plain `npm start` the tests still run, with a warning that nothing was reset.
 
+Or start that same test-mode server in Docker, from the repo root: `docker compose up app`.
+
+## Docker
+
+`tests/python/Dockerfile` installs the suite and Chromium. From the repo root, Compose starts the
+app with the test API, waits until `/api/health` succeeds, then runs pytest with
+`BASE_URL=http://app:3000`:
+
+```bash
+docker compose up --abort-on-container-exit --exit-code-from tests
+```
+
+Allure results are written to `tests/python/allure-results`. Pass extra pytest arguments with
+`docker compose run --rm tests pytest -m smoke`.
+
 ## Running
 
 ```bash
